@@ -1,10 +1,6 @@
 #!/bin/bash
 set -e
 
-echo "Downloading antiX Core base ISO..."
-
-wget -O antix-base.iso https://sourceforge.net/projects/antix-linux/files/Final/antiX-26/antiX-26_x64-core.iso/download
-
 echo "Extracting ISO and Squashfs..."
 mkdir -p extract squashfs-root
 # Use 7z or mount to extract the ISO contents
