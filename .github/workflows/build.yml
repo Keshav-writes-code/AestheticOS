@@ -32,7 +32,7 @@ jobs:
           sudo apt-get install -y squashfs-tools xorriso p7zip-full curl wget debootstrap
 
       - name: Download antiX Core base ISO
-        run: wget -O antix-base.iso https://sourceforge.net/projects/antix-linux/files/Final/antiX-26/antiX-26_x64-core.iso/download
+        run: wget -q -O antix-base.iso https://sourceforge.net/projects/antix-linux/files/Final/antiX-26/antiX-26_x64-core.iso/download
 
       - name: Execute Build Script
         id: build_step
