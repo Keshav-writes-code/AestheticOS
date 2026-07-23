@@ -2,11 +2,11 @@
 set -e
 
 echo "Extracting ISO and Squashfs..."
-mkdir -p extract squashfs-root
+mkdir -p extract
 # Use 7z or mount to extract the ISO contents
-7z x antix-base.iso -oextract
+7z x -y antix-base.iso -oextract
 # Extract the filesystem
-unsquashfs -d squashfs-root extract/antiX/linuxfs
+unsquashfs -f -d squashfs-root extract/antiX/linuxfs
 
 echo "Applying custom modifications (chroot)..."
 # Copy your custom configs, scripts, or dotfiles into squashfs-root/
