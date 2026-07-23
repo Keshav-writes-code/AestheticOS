@@ -1,0 +1,69 @@
+name: Build and Release Custom Distro
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+
+env:
+  # ==========================================
+  # CHANGE THIS NUMBER BEFORE YOU PUSH TO MAIN
+  # ==========================================
+  DISTRO_VERSION: "0.0.1" 
+
+jobs:
+  build-and-distribute:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write 
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools xorriso p7zip-full curl wget debootstrap
+
+      - name: Execute Build Script
+        id: build_step
+        run: |
+          chmod +x ./build.sh
+          sudo ./build.sh
+          echo "ISO_PATH=output/my-custom-distro.iso" >> $GITHUB_ENV
+
+      # ==========================================
+      # NON-MAIN BRANCHES: Upload to Actions Artifacts
+      # ==========================================
+      - name: Upload Artifact (Non-Main Branches)
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          # Tags the artifact with your custom version and the commit hash
+          name: custom-distro-v${{ env.DISTRO_VERSION }}-${{ github.sha }}
+          path: ${{ env.ISO_PATH }}
+          retention-days: 14 
+
+      # ==========================================
+      # MAIN BRANCH: Create Exact Draft Release
+      # ==========================================
+      - name: Create Draft Release (Main Branch)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ISO_PATH }}
+          draft: true
+          # Uses your manually specified version for the Release Name and Tag
+          name: "Release v${{ env.DISTRO_VERSION }}"
+          tag_name: "v${{ env.DISTRO_VERSION }}"
+          generate_release_notes: true
+          body: |
+            ## Custom Distro v${{ env.DISTRO_VERSION }}
+            This draft release was automatically generated from the main branch.
+            The ISO is attached and ready for distribution.
