@@ -40,13 +40,18 @@ jobs:
           7z x -y antix-base.iso -oextract
           sudo unsquashfs -f -d squashfs-root extract/antiX/linuxfs
 
-      - name: Apply custom modifications
+      - name: Modify squashfs via custom script
         run: |
-          # Copy your custom configs, scripts, or dotfiles into squashfs-root/
-          # Use chroot to install packages:
-          # sudo chroot squashfs-root /bin/bash -c "apt update && apt install -y my-custom-packages"
-          echo "Applying custom modifications..."
+          chmod +x customize.sh
+          sudo cp customize squashfs-root/tmp/customize.sh
 
+          sudo mount --bind /dev squashfs-root/dev
+          sudo mount --bind /dev/pts squashfs-root/dev/pts
+          sudo mount --bind /proc squashfs-root/proc
+          sudo mount --bind /sys squashfs-root/sys
+          sudo cp /etc/resolv.conf squashfs-root/etc/resolv.conf
+
+          
       - name: Rebuild Squashfs
         run: |
           sudo rm extract/antiX/linuxfs
